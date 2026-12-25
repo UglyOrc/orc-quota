@@ -35,6 +35,10 @@ ID akun dibaca dari `.claude.json` untuk mengenali pergantian akun dan disimpan 
     npm run package
     code --install-extension orc-quota-0.2.0.vsix --force
 
+## Pembuatan
+
+Kode dan dokumentasi ekstensi ini dibuat dengan bantuan AI (Claude). Pengembang menentukan ide, fitur, dan arah desain, serta mengawasi prosesnya. Gambar orc pada ikon adalah karya asli pengembang.
+
 ## Lisensi
 
 MIT. Pemakaian Claude tetap mengikuti ketentuan Anthropic.
