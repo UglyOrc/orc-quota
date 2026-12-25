@@ -14,7 +14,7 @@ Butuh ekstensi Claude Code yang sudah login dengan akun langganan. Saat akun dig
 
 ## Memasang
 
-Unduh berkas `.vsix` dari [Releases](https://github.com/UglyOrc/orc-quota/releases), lalu di VS Code tekan `Ctrl+Shift+P` dan pilih **Extensions: Install from VSIX**.
+Unduh berkas `.vsix` dari [Releases](https://github.com/UglyOrc/orc-quota/releases), lalu di VS Code tekan `Ctrl+Shift+P` dan pilih **Extensions: Install from VSIX**. Jangan klik dua kali berkasnya, karena bisa terbuka di Visual Studio, bukan VS Code.
 
 ## Pengaturan
 
