@@ -1,0 +1,60 @@
+{
+  "name": "orc-quota",
+  "displayName": "Orc Quota",
+  "description": "Ekstensi tidak resmi untuk melihat kuota Claude di status bar.",
+  "version": "0.2.0",
+  "icon": "icon.png",
+  "publisher": "local",
+  "private": true,
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/UglyOrc/orc-quota.git" },
+  "bugs": { "url": "https://github.com/UglyOrc/orc-quota/issues" },
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Other"],
+  "main": "./src/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "commands": [
+      { "command": "orcQuota.refresh", "title": "Orc Quota: Perbarui" }
+    ],
+    "configuration": {
+      "title": "Orc Quota",
+      "properties": {
+        "orcQuota.display": {
+          "type": "string",
+          "enum": ["session", "weekly", "both"],
+          "enumDescriptions": ["Sesi 5 jam (S)", "Mingguan (W)", "Keduanya"],
+          "default": "session",
+          "description": "Kuota yang ditampilkan."
+        },
+        "orcQuota.percentage": {
+          "type": "string",
+          "enum": ["used", "remaining"],
+          "enumDescriptions": ["Kuota yang sudah terpakai", "Kuota yang tersisa"],
+          "default": "used",
+          "description": "Arti angka persen dan bar."
+        },
+        "orcQuota.refreshMinutes": {
+          "type": "number",
+          "default": 5,
+          "minimum": 0,
+          "description": "Jarak pembaruan, dalam menit. Isi 0 untuk memperbarui hanya saat diklik."
+        },
+        "orcQuota.claudePath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Path ke program claude. Kosongkan untuk mencarinya otomatis."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test",
+    "package": "npx --yes @vscode/vsce package"
+  }
+}
