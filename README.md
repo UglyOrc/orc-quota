@@ -37,7 +37,7 @@ ID akun dibaca dari `.claude.json` untuk mengenali pergantian akun dan disimpan 
 
 ## Pembuatan
 
-Kode dan dokumentasi ekstensi ini dibuat dengan bantuan AI (Claude). Pengembang menentukan ide, fitur, dan arah desain, serta mengawasi prosesnya. Gambar orc pada ikon adalah karya asli pengembang.
+Kode dan dokumentasi ekstensi ini dibuat dengan bantuan AI (Claude). Pengembang menentukan ide, fitur, dan arah desain, mengawasi prosesnya, dan telah meninjau kodenya. Gambar orc pada ikon adalah karya asli pengembang.
 
 ## Lisensi
 
