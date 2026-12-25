@@ -8,6 +8,8 @@ Ekstensi tidak resmi. Tidak dibuat, didukung, atau berafiliasi dengan Anthropic.
 
 Kuota sesi 5 jam yang terpakai, lalu sisa waktu sampai reset. Kuning mulai 70%, merah mulai 90%. Klik untuk memperbarui.
 
+Kuota mingguan (`W`) ikut tampil saat mencapai 70%. Arahkan kursor untuk rincian dan perkiraan kapan kuota sesi habis.
+
 Butuh ekstensi Claude Code yang sudah login dengan akun langganan. Saat akun diganti, kuota ikut berganti.
 
 ## Memasang
@@ -33,7 +35,7 @@ ID akun dibaca dari `.claude.json` untuk mengenali pergantian akun dan disimpan 
 
     npm test
     npm run package
-    code --install-extension orc-quota-0.2.0.vsix --force
+    code --install-extension orc-quota-0.2.1.vsix --force
 
 ## Pembuatan
 

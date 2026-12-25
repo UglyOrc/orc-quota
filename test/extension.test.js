@@ -41,7 +41,7 @@ const vscode = {
     onDidChangeWindowState: (f) => { onWindowState = f; return { dispose() {} }; },
   },
   StatusBarAlignment: { Right: 2 },
-  ThemeColor: class {},
+  ThemeColor: class { constructor(id) { this.id = id; } },
   extensions: { getExtension: () => undefined },
   commands: { registerCommand: (_, f) => { refreshCommand = f; return { dispose() {} }; } },
 };
@@ -118,6 +118,38 @@ test('fetches only while focused, and only on click when refreshMinutes is 0', a
   await refreshCommand();
   assert.strictEqual(calls, 2);
   assert.ok(item.text.includes('5%'));
+});
+
+test('shows low hidden limits, failures, run-out time and expired limits', async (t) => {
+  const hour = 3600000;
+  const subscriptions = [];
+  t.after(() => subscriptions.forEach((s) => s.dispose?.()));
+  minutes = 0;
+  require('../src/extension').activate({ globalStorageUri: { fsPath: path.join(root, 'render') }, subscriptions });
+  const load = async (session, weekly) => {
+    fetchUsage = async () => ({ session, weekly });
+    await refreshCommand();
+  };
+  const session = (used, left = 3) => ({ used, resetsAt: Date.now() + left * hour });
+
+  await load(session(20), session(69, 48));
+  assert.ok(!item.text.includes('W:'));
+  assert.ok(!item.tooltip.includes('habis sekitar'));
+  assert.strictEqual(item.backgroundColor, undefined);
+
+  await load(session(80), session(91, 48));
+  assert.match(item.text, /^S: .*80%.* {2}W: .*91%/);
+  assert.match(item.tooltip, /Dengan laju ini, habis sekitar \d\d\.\d\d/);
+  assert.strictEqual(item.backgroundColor.id, 'statusBarItem.errorBackground');
+
+  fetchUsage = async () => { throw new Error('gagal'); };
+  await refreshCommand();
+  assert.match(item.text, /^\$\(warning\) S: .*80%/);
+
+  await load(session(92, -0.01), session(5, 48));
+  assert.strictEqual(item.text, 'S: --');
+  assert.ok(!item.tooltip.includes('92%'));
+  assert.strictEqual(item.backgroundColor, undefined);
 });
 
 test.after(() => fs.rmSync(root, { recursive: true, force: true }));

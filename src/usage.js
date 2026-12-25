@@ -1,6 +1,9 @@
 'use strict';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const SESSION_MS = 5 * 3600000;
+// Earlier than this, a single request would swing the estimate too much.
+const MIN_PACE_MS = 15 * 60000;
 
 function zoneParts(ms, timeZone) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -67,6 +70,16 @@ function formatDuration(ms) {
   return h ? `${h}h ${minutes % 60}m` : `${minutes}m`;
 }
 
+/** Epoch ms when the session quota runs out at its average pace so far, or null if it lasts until reset. */
+function estimateRunOut(session, measuredAt) {
+  if (!session?.resetsAt || session.used <= 0 || session.used >= 100) return null;
+  const start = session.resetsAt - SESSION_MS;
+  const elapsed = measuredAt - start;
+  if (elapsed < MIN_PACE_MS) return null;
+  const runOut = start + (elapsed * 100) / session.used;
+  return runOut < session.resetsAt ? runOut : null;
+}
+
 function formatWindow(prefix, window, mode, now = Date.now()) {
   if (!window) return `${prefix}: --`;
   const used = Math.min(100, Math.max(0, window.used));
@@ -77,4 +90,4 @@ function formatWindow(prefix, window, mode, now = Date.now()) {
   return `${prefix}: ${bar} ${percent}%${reset}`;
 }
 
-module.exports = { parseUsage, parseReset, formatDuration, formatWindow };
+module.exports = { parseUsage, parseReset, formatDuration, formatWindow, estimateRunOut };

@@ -6,10 +6,12 @@ const os = require('os');
 const path = require('path');
 const { readAccount, watchAccount } = require('./account');
 const { fetchUsage, UnsupportedError, NoQuotaError } = require('./claude');
-const { formatWindow } = require('./usage');
+const { formatWindow, estimateRunOut } = require('./usage');
 
 const TICK_MS = 30000;
 const EXPIRED_RETRY_MS = 60000;
+const WARN_AT = 70;
+const ALERT_AT = 90;
 // Signing in writes several files; wait until they all belong to the same account.
 const SETTLE_MS = 2000;
 
@@ -31,6 +33,10 @@ function findClaude() {
 
 function formatTime(ms) {
   return new Date(ms).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+function formatClock(ms) {
+  return new Date(ms).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 }
 
 function activate(context) {
@@ -76,22 +82,29 @@ function activate(context) {
     const now = Date.now();
     const display = config().get('display');
     const mode = config().get('percentage');
+    // After a reset the old percentage no longer applies.
+    const current = (w) => (w?.resetsAt && w.resetsAt <= now ? null : w);
+    const session = current(data?.session);
+    const weekly = current(data?.weekly);
     const shown = [];
-    if (display !== 'weekly') shown.push(['S', data?.session]);
-    if (display !== 'session') shown.push(['W', data?.weekly]);
+    // A limit that is running low is shown even when the setting hides it.
+    if (display !== 'weekly' || session?.used >= WARN_AT) shown.push(['S', session]);
+    if (display !== 'session' || weekly?.used >= WARN_AT) shown.push(['W', weekly]);
 
-    if (data) item.text = shown.map(([p, w]) => formatWindow(p, w, mode, now)).join('  ');
+    if (data) item.text = (error ? '$(warning) ' : '') + shown.map(([p, w]) => formatWindow(p, w, mode, now)).join('  ');
     else if (error) item.text = '$(warning) Kuota';
     else item.text = running ? '$(sync~spin) Kuota' : '$(dashboard) Kuota';
 
     const used = data ? Math.max(0, ...shown.map(([, w]) => w?.used ?? 0)) : 0;
-    const level = used >= 90 ? 'error' : used >= 70 ? 'warning' : null;
+    const level = used >= ALERT_AT ? 'error' : used >= WARN_AT ? 'warning' : null;
     item.backgroundColor = level ? new vscode.ThemeColor(`statusBarItem.${level}Background`) : undefined;
 
     const lines = [];
-    for (const [name, w] of [['Sesi', data?.session], ['Minggu', data?.weekly]]) {
+    for (const [name, w] of [['Sesi', session], ['Minggu', weekly]]) {
       if (w) lines.push(`${name}: ${w.used}% terpakai${w.resetsAt ? `, reset ${formatTime(w.resetsAt)}` : ''}`);
     }
+    const runOut = data && estimateRunOut(session, data.fetchedAt);
+    if (runOut > now) lines.push(`Dengan laju ini, habis sekitar ${formatClock(runOut)}`);
     if (error) lines.push(data ? `Data terakhir ${formatTime(data.fetchedAt)}. ${error}` : error);
     if (!lines.length) lines.push(running ? 'Memuat kuota Claude' : 'Klik untuk memuat kuota Claude');
     item.tooltip = lines.join('\n');

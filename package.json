@@ -2,7 +2,7 @@
   "name": "orc-quota",
   "displayName": "Orc Quota",
   "description": "Ekstensi tidak resmi untuk melihat kuota Claude di status bar.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "icon": "icon.png",
   "publisher": "local",
   "private": true,

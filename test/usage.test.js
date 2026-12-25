@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { parseUsage, parseReset, formatDuration, formatWindow } = require('../src/usage');
+const { parseUsage, parseReset, formatDuration, formatWindow, estimateRunOut } = require('../src/usage');
 const { parseOutput, UnsupportedError, NoQuotaError } = require('../src/claude');
 
 const NOW = Date.parse('2026-12-25T03:35:00Z');
@@ -49,4 +49,16 @@ test('stops when the model answered instead of the local command', () => {
 test('recognises a login without subscription quota', () => {
   const result = 'Estimated cost:        $0.0000\nUsage:                 0 input';
   assert.throws(() => parseOutput(JSON.stringify({ num_turns: 0, total_cost_usd: 0, result })), NoQuotaError);
+});
+
+test('estimates when the session quota runs out', () => {
+  const hour = 3600000;
+  const session = (used) => ({ used, resetsAt: NOW + 3 * hour });
+  assert.strictEqual(estimateRunOut(session(80), NOW), NOW + hour / 2);
+  assert.strictEqual(estimateRunOut(session(40), NOW), null);
+  assert.strictEqual(estimateRunOut(session(100), NOW), null);
+  assert.strictEqual(estimateRunOut(session(0), NOW), null);
+  assert.strictEqual(estimateRunOut({ used: 50, resetsAt: NOW + 4.9 * hour }, NOW), null);
+  assert.strictEqual(estimateRunOut({ used: 80, resetsAt: null }, NOW), null);
+  assert.strictEqual(estimateRunOut(null, NOW), null);
 });
